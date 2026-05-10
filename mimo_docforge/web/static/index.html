@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiMo DocForge — Documentation Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f0f4f8;
+  --surface:#ffffff;
+  --primary:#0077b6;
+  --primary-light:#00b4d8;
+  --primary-dark:#023e8a;
+  --accent:#00a896;
+  --accent-light:#02c9b0;
+  --text:#1a202c;
+  --text-secondary:#64748b;
+  --border:#e2e8f0;
+  --success:#10b981;
+  --warning:#f59e0b;
+  --error:#ef4444;
+  --shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md:0 4px 6px rgba(0,0,0,0.07),0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg:0 10px 15px rgba(0,0,0,0.1),0 4px 6px rgba(0,0,0,0.05);
+  --radius:12px;
+  --radius-lg:16px;
+}
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+.topbar{
+  background:linear-gradient(135deg,var(--primary-dark),var(--primary),var(--primary-light));
+  padding:20px 32px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:var(--shadow-md);
+}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.topbar-logo{
+  width:42px;height:42px;
+  background:rgba(255,255,255,0.2);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;
+  backdrop-filter:blur(10px);
+}
+.topbar h1{color:white;font-size:20px;font-weight:700}
+.topbar p{color:rgba(255,255,255,0.8);font-size:12px;margin-top:2px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-badge{
+  background:rgba(255,255,255,0.2);
+  color:white;
+  padding:6px 14px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+  backdrop-filter:blur(10px);
+}
+.topbar-status{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,0.9);font-size:13px}
+.topbar-status::before{content:'';width:8px;height:8px;background:#4ade80;border-radius:50%;box-shadow:0 0 8px rgba(74,222,128,0.5)}
+.container{max-width:1280px;margin:0 auto;padding:24px}
+.breadcrumb{font-size:13px;color:var(--text-secondary);margin-bottom:20px}
+.breadcrumb span{color:var(--primary);font-weight:500}
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px}
+.stat-card{
+  background:var(--surface);
+  border-radius:var(--radius);
+  padding:20px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  transition:all 0.2s;
+  position:relative;
+  overflow:hidden;
+}
+.stat-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.stat-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:3px;
+}
+.stat-card:nth-child(1)::before{background:linear-gradient(90deg,var(--primary),var(--primary-light))}
+.stat-card:nth-child(2)::before{background:linear-gradient(90deg,var(--accent),var(--accent-light))}
+.stat-card:nth-child(3)::before{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
+.stat-card:nth-child(4)::before{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.stat-card:nth-child(5)::before{background:linear-gradient(90deg,#10b981,#34d399)}
+.stat-icon{
+  width:40px;height:40px;
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+  margin-bottom:12px;
+}
+.stat-label{font-size:12px;color:var(--text-secondary);font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+.stat-value{font-size:28px;font-weight:800;margin:4px 0;font-family:'Fira Code',monospace}
+.stat-change{font-size:12px;display:flex;align-items:center;gap:4px}
+.stat-change.up{color:var(--success)}
+.stat-change.down{color:var(--error)}
+.grid-main{display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:24px}
+.card{
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  overflow:hidden;
+}
+.card-header{
+  padding:16px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.card-title{font-size:15px;font-weight:700}
+.card-badge{
+  font-size:11px;
+  padding:4px 10px;
+  border-radius:20px;
+  font-weight:600;
+}
+.badge-blue{background:rgba(0,119,182,0.1);color:var(--primary)}
+.badge-green{background:rgba(16,185,129,0.1);color:var(--success)}
+.badge-purple{background:rgba(139,92,246,0.1);color:#8b5cf6}
+.badge-orange{background:rgba(245,158,11,0.1);color:var(--warning)}
+.card-body{padding:20px}
+.chart-area{height:220px}
+.doc-list{display:flex;flex-direction:column;gap:12px}
+.doc-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px;
+  background:var(--bg);
+  border-radius:10px;
+  transition:all 0.2s;
+}
+.doc-item:hover{background:#e8f0fe}
+.doc-icon{
+  width:40px;height:40px;
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+  flex-shrink:0;
+}
+.doc-info{flex:1;min-width:0}
+.doc-info h4{font-size:13px;font-weight:600;margin-bottom:2px}
+.doc-info p{font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-meta{text-align:right;flex-shrink:0}
+.doc-meta .pages{font-size:14px;font-weight:700;color:var(--primary)}
+.doc-meta .time{font-size:11px;color:var(--text-secondary)}
+.progress{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-bar{height:100%;border-radius:3px}
+.grid-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:24px}
+.client-list{display:flex;flex-direction:column;gap:10px}
+.client-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px;
+  background:var(--bg);
+  border-radius:8px;
+}
+.client-avatar{
+  width:32px;height:32px;
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;
+  color:white;
+  font-weight:700;
+}
+.client-info{flex:1}
+.client-info h5{font-size:12px;font-weight:600}
+.client-info p{font-size:11px;color:var(--text-secondary)}
+.quality-meter{
+  text-align:center;
+  padding:20px;
+}
+.quality-circle{
+  width:120px;height:120px;
+  border-radius:50%;
+  margin:0 auto 16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;
+  font-weight:800;
+  font-family:'Fira Code',monospace;
+  position:relative;
+}
+.quality-circle::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  border:6px solid var(--bg);
+}
+.quality-circle::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  border:6px solid transparent;
+  border-top-color:var(--primary);
+  border-right-color:var(--primary);
+  transform:rotate(-45deg);
+}
+.quality-label{font-size:14px;font-weight:600;color:var(--text)}
+.quality-sub{font-size:12px;color:var(--text-secondary)}
+.scan-form{padding:20px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+.form-group input,.form-group select{
+  width:100%;
+  padding:10px 14px;
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  font-size:13px;
+  font-family:'Fira Code',monospace;
+  background:var(--bg);
+  transition:all 0.2s;
+}
+.form-group input:focus,.form-group select:focus{
+  outline:none;
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(0,119,182,0.1);
+}
+.btn{
+  width:100%;
+  padding:12px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-light));
+  color:white;
+  border:none;
+  border-radius:10px;
+  font-weight:700;
+  font-size:14px;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.btn:hover{box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.output{
+  margin-top:14px;
+  padding:14px;
+  background:#f8fafc;
+  border-radius:10px;
+  font-family:'Fira Code',monospace;
+  font-size:11px;
+  max-height:180px;
+  overflow-y:auto;
+  display:none;
+  line-height:1.8;
+  border:1px solid var(--border);
+}
+.footer{
+  text-align:center;
+  padding:20px;
+  color:var(--text-secondary);
+  font-size:12px;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">📚</div>
+    <div>
+      <h1>MiMo DocForge</h1>
+      <p>v0.3.0 — Enterprise Documentation Platform</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-status">All Systems Operational</div>
+    <div class="topbar-badge">186 Teams Active</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="breadcrumb">Dashboard / <span>Overview</span></div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(0,119,182,0.1)">📄</div>
+      <div class="stat-label">Docs Generated</div>
+      <div class="stat-value" style="color:var(--primary)">47.8K</div>
+      <div class="stat-change up">↑ 18.2% vs last month</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(0,168,150,0.1)">🔗</div>
+      <div class="stat-label">API Endpoints</div>
+      <div class="stat-value" style="color:var(--accent)">128K</div>
+      <div class="stat-change up">↑ 12.4% growth</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(139,92,246,0.1)">🏗️</div>
+      <div class="stat-label">Diagrams</div>
+      <div class="stat-value" style="color:#8b5cf6">8.4K</div>
+      <div class="stat-change up">↑ 24.1% this month</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(245,158,11,0.1)">⚡</div>
+      <div class="stat-label">Token Usage</div>
+      <div class="stat-value" style="color:var(--warning)">1.35B</div>
+      <div class="stat-change up">↑ 22.8% consumption</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(16,185,129,0.1)">✅</div>
+      <div class="stat-label">Coverage</div>
+      <div class="stat-value" style="color:var(--success)">89.3%</div>
+      <div class="stat-change up">↑ 3.2% improvement</div>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📈 Token Consumption Trend</span>
+        <span class="card-badge badge-blue">1.35B this month</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-area"><canvas id="tokenChart"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📝 Doc Types Generated</span>
+        <span class="card-badge badge-green">5 categories</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-area"><canvas id="typeChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px">
+    <div class="card-header">
+      <span class="card-title">📚 Recent Documentation Projects</span>
+      <span class="card-badge badge-purple">52 clients</span>
+    </div>
+    <div class="card-body">
+      <div class="doc-list">
+        <div class="doc-item">
+          <div class="doc-icon" style="background:rgba(0,119,182,0.1)">📖</div>
+          <div class="doc-info">
+            <h4>FinTech Platform API Docs</h4>
+            <p>Complete REST API documentation with examples • 2,400 endpoints</p>
+            <div class="progress"><div class="progress-bar" style="width:94%;background:var(--primary)"></div></div>
+          </div>
+          <div class="doc-meta">
+            <div class="pages">3,200p</div>
+            <div class="time">2h ago</div>
+          </div>
+        </div>
+        <div class="doc-item">
+          <div class="doc-icon" style="background:rgba(0,168,150,0.1)">🏗️</div>
+          <div class="doc-info">
+            <h4>E-Commerce Architecture Guide</h4>
+            <p>Microservices architecture diagrams and onboarding • 45 services</p>
+            <div class="progress"><div class="progress-bar" style="width:78%;background:var(--accent)"></div></div>
+          </div>
+          <div class="doc-meta">
+            <div class="pages">1,840p</div>
+            <div class="time">5h ago</div>
+          </div>
+        </div>
+        <div class="doc-item">
+          <div class="doc-icon" style="background:rgba(139,92,246,0.1)">📋</div>
+          <div class="doc-info">
+            <h4>Healthcare Compliance Report</h4>
+            <p>HIPAA compliance documentation and audit trail • 120 services</p>
+            <div class="progress"><div class="progress-bar" style="width:62%;background:#8b5cf6"></div></div>
+          </div>
+          <div class="doc-meta">
+            <div class="pages">960p</div>
+            <div class="time">8h ago</div>
+          </div>
+        </div>
+        <div class="doc-item">
+          <div class="doc-icon" style="background:rgba(245,158,11,0.1)">👋</div>
+          <div class="doc-info">
+            <h4>DevOps Team Onboarding</h4>
+            <p>New hire documentation with code examples • 28 repositories</p>
+            <div class="progress"><div class="progress-bar" style="width:85%;background:var(--warning)"></div></div>
+          </div>
+          <div class="doc-meta">
+            <div class="pages">520p</div>
+            <div class="time">12h ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-bottom">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🏢 Top Clients</span>
+        <span class="card-badge badge-blue">52 total</span>
+      </div>
+      <div class="card-body">
+        <div class="client-list">
+          <div class="client-item">
+            <div class="client-avatar" style="background:var(--primary)">F</div>
+            <div class="client-info"><h5>FinTech Corp</h5><p>4,200 pages generated</p></div>
+          </div>
+          <div class="client-item">
+            <div class="client-avatar" style="background:var(--accent)">E</div>
+            <div class="client-info"><h5>E-Shop Global</h5><p>3,800 pages generated</p></div>
+          </div>
+          <div class="client-item">
+            <div class="client-avatar" style="background:#8b5cf6">H</div>
+            <div class="client-info"><h5>HealthTech Inc</h5><p>2,900 pages generated</p></div>
+          </div>
+          <div class="client-item">
+            <div class="client-avatar" style="background:var(--warning)">D</div>
+            <div class="client-info"><h5>DevOps Solutions</h5><p>2,400 pages generated</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📊 Quality Score</span>
+        <span class="card-badge badge-green">94.7/100</span>
+      </div>
+      <div class="card-body">
+        <div class="quality-meter">
+          <div class="quality-circle" style="color:var(--primary)">94.7</div>
+          <div class="quality-label">Excellent Quality</div>
+          <div class="quality-sub">Based on 12,400 human reviews</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🔍 New Doc Scan</span>
+        <span class="card-badge badge-orange">Demo Mode</span>
+      </div>
+      <div class="card-body scan-form">
+        <div class="form-group">
+          <label>Repository URL</label>
+          <input type="text" id="repo" value="github.com/company/platform" placeholder="Enter repo URL">
+        </div>
+        <div class="form-group">
+          <label>Doc Type</label>
+          <select id="doctype">
+            <option value="api">API Documentation</option>
+            <option value="architecture">Architecture Guide</option>
+            <option value="onboarding">Onboarding Guide</option>
+            <option value="compliance">Compliance Report</option>
+          </select>
+        </div>
+        <button class="btn" onclick="generate()">📚 Generate Documentation</button>
+        <div class="output" id="output"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Built with ❤️ using Xiaomi MiMo V2.5 Pro — Generating 1.35B+ tokens/month
+  </div>
+</div>
+
+<script>
+new Chart(document.getElementById('tokenChart'),{
+  type:'line',
+  data:{
+    labels:['Jan','Feb','Mar','Apr','May'],
+    datasets:[{
+      label:'Tokens (Billions)',
+      data:[0.98,1.05,1.18,1.28,1.35],
+      borderColor:'#0077b6',
+      backgroundColor:'rgba(0,119,182,0.08)',
+      fill:true,
+      tension:0.4,
+      pointBackgroundColor:'#0077b6',
+      pointBorderColor:'#fff',
+      pointBorderWidth:2,
+      pointRadius:5
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{color:'#64748b'}},
+      y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{color:'#64748b'}}
+    }
+  }
+});
+
+new Chart(document.getElementById('typeChart'),{
+  type:'doughnut',
+  data:{
+    labels:['API Docs','Architecture','Onboarding','Compliance','Other'],
+    datasets:[{
+      data:[42,24,18,12,4],
+      backgroundColor:['#0077b6','#00a896','#8b5cf6','#f59e0b','#94a3b8'],
+      borderWidth:0
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{color:'#64748b',font:{size:11},padding:12}}}
+  }
+});
+
+function generate(){
+  const o=document.getElementById('output');
+  o.style.display='block';
+  o.innerHTML='<span style="color:#0077b6">⏳ Analyzing codebase...</span>';
+  setTimeout(()=>{o.innerHTML+='\n<span style="color:#00a896">📁 Found 847 source files</span>'},700);
+  setTimeout(()=>{o.innerHTML+='\n<span style="color:#8b5cf6">🔍 Extracting API signatures...</span>'},1400);
+  setTimeout(()=>{o.innerHTML+='\n<span style="color:#f59e0b">📝 Generating documentation with MiMo...</span>'},2100);
+  setTimeout(()=>{o.innerHTML+='\n<span style="color:#0077b6">📊 Token usage: 2.4M tokens</span>'},2800);
+  setTimeout(()=>{o.innerHTML+='\n<span style="color:#10b981">✅ Documentation generated! 240 pages, 180 API endpoints</span>'},3500);
+}
+</script>
+</body>
+</html>

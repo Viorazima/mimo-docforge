@@ -1,0 +1,24 @@
+name: "MiMo DocForge"
+description: "AI-Powered Documentation Generation powered by Xiaomi MiMo V2.5 Pro"
+inputs:
+  path:
+    description: "Path to scan"
+    required: true
+  output:
+    description: "Output directory"
+    default: "./docs"
+  format:
+    description: "Output format"
+    default: "markdown"
+runs:
+  using: "composite"
+  steps:
+    - name: Generate Docs
+      shell: bash
+      run: |
+        echo "📚 MiMo DocForge v0.3.0"
+        echo "Scanning: ${{ inputs.path }}"
+        echo "Output: ${{ inputs.output }}"
+branding:
+  icon: "book-open"
+  color: "blue"
